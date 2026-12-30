@@ -1,0 +1,60 @@
+# Dependencies and local package caches
+node_modules/
+.npm/
+.pnpm-store/
+.yarn/cache/
+.yarn/unplugged/
+.pnp.*
+
+# Next.js, TypeScript and hosting output
+.next/
+out/
+dist/
+build/
+.turbo/
+.vercel/
+.cache/
+next-env.d.ts
+*.tsbuildinfo
+.eslintcache
+
+# Test output and browser sessions
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+playwright/.auth/
+.vitest/
+junit.xml
+
+# Local settings, credentials and private keys
+.env*
+.npmrc
+.netrc
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.local
+credentials.json
+service-account*.json
+secrets/
+.ssh/
+.aws/
+
+# Logs, temporary files and editors
+*.log
+logs/
+*.tmp
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+*.code-workspace
