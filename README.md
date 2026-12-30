@@ -1,78 +1,168 @@
-# FileSure Company Search
+# FileSure — Company Search
 
-A take-home project for searching 600 fictional Indian company registrations. Search by current name, former name or registration number, then narrow the results by state and status. This demonstration uses a fixed CSV snapshot and has no live registry connection.
+A responsive company discovery application built for the FileSure take-home assignment. Search across 600 fictional company records using registered names, previous names, and registration numbers — even when the query contains a typo.
 
-## Run locally
+> This is an independent assessment project using the supplied demonstration dataset, not an official FileSure production service.
 
-Tested with Node.js 22.17.1 and npm 11.21.3. From a fresh checkout, run these commands in the directory containing `package.json`.
+![Next.js](https://img.shields.io/badge/Next.js-App_Router-black) ![TypeScript](https://img.shields.io/badge/TypeScript-Strict-blue) ![React](https://img.shields.io/badge/React-UI-61DAFB) ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-Styling-06B6D4)
 
-```sh
+## Live Demo
+
+Deployment link: **[Add the Vercel URL after deployment]**
+
+## Overview
+
+Finding the right company can be difficult when names are similar, registration numbers are incomplete, or a business has changed its registered name. This application provides a focused search experience for Chartered Accountants, lawyers, and business owners.
+
+## Features
+
+- Exact, prefix, partial, and typo-tolerant company name search.
+- Search by previous company name and registration number.
+- Single-character name prefixes and short numeric registration-number fragments.
+- Deterministic relevance ranking with exact-match precedence.
+- Separate results for companies with identical names.
+- Persistent state and status filters, including combined filtering.
+- Relevance-ranked autocomplete and keyboard navigation.
+- Match reason indicators and search highlighting.
+- Sorting, pagination, company details, and registration-number copying.
+- Shareable search URLs and responsive desktop/mobile layouts.
+- Helpful empty, error, and no-results states.
+
+## Technology Stack
+
+| Technology | Purpose |
+| --- | --- |
+| Next.js / React | Application and interface |
+| TypeScript | Type-safe data and search logic |
+| Tailwind CSS | Responsive styling |
+| Papa Parse | CSV parsing |
+| Fuse.js | Fuzzy search |
+| Vitest | Unit and regression testing |
+| Playwright | Browser and integration testing |
+| Vercel | Intended deployment platform |
+
+## Architecture
+
+```mermaid
+flowchart TD
+    A[Original CSV dataset] --> B[Parsing and validation]
+    B --> C[Normalized company records]
+    C --> D[Search index and matching]
+    E[User query] --> D
+    D --> F[Relevance ranking]
+    F --> G[State and status filters]
+    G --> H[Autocomplete suggestions]
+    G --> I[Display sorting]
+    I --> J[Pagination]
+    J --> K[Company result cards]
+```
+
+The search logic is separated from the presentation layer. A lightweight client-side approach is appropriate for the supplied static dataset and avoids unnecessary backend infrastructure, database setup, and external search services.
+
+## Search Behaviour
+
+| Query type | Strategy |
+| --- | --- |
+| Exact registration number | Highest-priority exact match |
+| Company name | Normalized exact, prefix and partial matching |
+| Previous company name | Search previous names and display the current company |
+| Short name prefix | Deterministic prefix matching |
+| Partial registration number | Exact substring matching |
+| Misspelled name | Controlled fuzzy matching |
+| Misspelled registration number | Conservative approximate matching |
+
+Companies are identified by their registration numbers rather than their names. Active filters remain selected when the query changes. Filtering precedes pagination, and changing search criteria resets the page.
+
+## Example Searches
+
+| Query | Expected behaviour |
+| --- | --- |
+| `Chandika` | Find matching company names |
+| `Chandka Textiles` | Find the intended company despite a typo |
+| `C` or `CH` | Return matching short name prefixes |
+| `U63241UP2023PTC100000` | Find Chandika Textiles Private Limited by registration number |
+| `1000` or `2301` | Find registration numbers containing the sequence |
+| `CH` with Delhi and Active filters | Restrict results to matching records satisfying both filters |
+| `zzzxxyyy` | Display helpful no-results guidance |
+
+## Project Structure
+
+```text
+filesure-company-search/
+├── public/          # Static assets and supplied CSV dataset
+├── src/             # Application, components, search and data logic
+├── tests/           # Automated and browser tests
+├── docs/            # Architecture and testing documentation
+├── ai-chats/        # Original AI conversation exports (add before submission)
+├── package.json
+├── package-lock.json
+├── tsconfig.json
+└── README.md
+```
+
+## Getting Started
+
+Prerequisites: Git, Node.js (a version compatible with the project's Next.js release), and npm.
+
+```bash
+git clone https://github.com/<your-github-username>/filesure-company-search.git
+cd filesure-company-search
 npm ci
 npm run dev
 ```
 
-Open [localhost on port 3000](http://localhost:3000). No environment variables, API keys or database setup are required. The lockfile was generated with npm 11. If npm 10 reports an internal `edgesOut` error, run `npx --yes npm@11.21.3 ci` instead.
+Open the local URL printed in the terminal (typically `http://localhost:3000`). No external API keys or database configuration are required for the intended static-data architecture.
 
-## Try these searches
+### Production build
 
-| Search | What to look for |
-| --- | --- |
-| `Manthan Logistics Private Limited` | Five registrations share this name. Telangana and Active narrow them to two. Compare the numbers and incorporation dates. |
-| `Everlne Foods` | A typo in a former name leads to Quillon Agro India Private Limited. |
-| `2301` | A sequence inside the registration number for Manthan Software India Private Limited. |
-| `C` | Current and former names are checked from the first letter. Clear any active filters to see all 20 matches. |
-
-Use the arrow keys and Enter to select a suggestion, or Escape to dismiss it. Filters persist when you change or clear the query. Share the current URL to reproduce a search. Up to four submitted searches are stored in the browser and can be cleared beside the empty input.
-
-## How it works
-
-Next.js App Router reads and validates [the CSV](public/data/companies.csv) with Papa Parse during the production build. React reuses a client-side search index with deterministic matching and Fuse.js spelling suggestions. Registration numbers identify records, so duplicate names stay separate. Matching and filters run before display sorting and pagination.
-
-The CSV is publicly accessible and queries appear in URLs. Use fictional data only. The supplied records cover PTC and PLC registrations. The number parser assumes names contain no digits. Nonblank input over 120 UTF-16 code units receives a validation message.
-
-## Verify the project
-
-Stop the development server before building. Run the production server with the final command below.
-
-```sh
-npm run typecheck
-npm run lint
-npm test
+```bash
 npm run build
 npm start
 ```
 
-For browser tests, build first. Playwright starts or reuses a production server on port 3110. Stop any older server on that port before testing a new build.
+## Testing
 
-```sh
+Use `npm run` to inspect the scripts defined in `package.json`. The project uses Vitest and Playwright; the following commands run the respective tools directly:
+
+```bash
+npx tsc --noEmit
+npx eslint .
+npx vitest run
 npx playwright install chromium
-npm run test:e2e
+npx playwright test
+npm run build
 ```
 
-Alternatively, to use an installed copy of Google Chrome in PowerShell, run these commands after building.
+Testing covers exact and fuzzy matching, previous names, duplicate names, partial registration numbers, persistent filters, pagination, autocomplete interactions, invalid input, and responsive behaviour. Refer to the documentation in `docs/` for recorded test outcomes and known limitations.
 
-```powershell
-$env:BROWSER_CHANNEL = 'chrome'
-npm.cmd run test:e2e
-```
+## Debugging and Engineering Decisions
 
-## Project guide
+During development, the following issues were identified and addressed:
 
-| Path | Contents |
-| --- | --- |
-| [src/app](src/app) | Routes, layout, styles, loading and error states |
-| [src/components](src/components) | Search, result cards, filters and details |
-| [src/lib](src/lib) and [src/types](src/types) | Typed data, normalization, ranking, filtering and pagination |
-| [tests](tests) | Vitest checks and Playwright browser journeys |
-| [Architecture](docs/architecture.md) | Dataset findings, ranking rules and trade-offs |
-| [Search evaluation](docs/evaluation.md) | Expected and actual registration rankings for 34 cases |
-| [QA report](docs/testing-report.md) | Local verification, performance, accessibility and remaining limits |
+- **Pagination reset:** Filter updates could retain a stale page number. Search-criteria updates and explicit pagination actions were separated.
+- **Autocomplete selection:** Hovering over a suggestion could unintentionally change the submitted query. Hover and deliberate selection were treated separately.
+- **Short-query matching:** Short name prefixes and registration-number fragments could incorrectly return no results. Deterministic matching was separated from fuzzy-search length restrictions.
 
-To regenerate the search evaluation with fresh timings, run the following in PowerShell. This updates the tracked report at `docs/evaluation.md`.
+These scenarios motivated regression testing and manual verification.
 
-```powershell
-$env:EVALUATE = '1'
-npm.cmd test
-Remove-Item Env:EVALUATE
-```
-# filesure-company-search
+## AI-Assisted Development
+
+The project was developed collaboratively with ChatGPT and Codex through five phases: foundation, UI/UX, search integration, quality assurance, and publishing. AI assistance was used for planning, implementation, debugging, and testing. Manual review and feedback guided corrections, including short-query search behaviour and filter persistence.
+
+Original, unedited AI conversation Markdown exports must be included in `ai-chats/` before submission.
+
+- Planning conversation: **[Add original share link]**
+- Codex development conversation: **[Add original share link]**
+
+## Limitations
+
+- The application searches the supplied fictional dataset, not live corporate registry records.
+- Approximate matches are suggestions, not proof of company identity; users should verify the registration number.
+- Very short queries can return many records; deterministic matching and pagination help manage these results.
+
+## Author
+
+**Abhi Gautam** — MCA student, Jaypee Institute of Information Technology (JIIT).
+
+Built for the FileSure take-home assignment.
+
