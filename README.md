@@ -8,7 +8,7 @@ A responsive company discovery application built for the FileSure take-home assi
 
 ## Live Demo
 
-Deployment link: **[Add the Vercel URL after deployment]**
+Deployment link: **[https://filesure-company-search-olive-eight.vercel.app]**
 
 ## Overview
 
@@ -151,8 +151,7 @@ The project was developed collaboratively with ChatGPT and Codex through five ph
 
 Original, unedited AI conversation Markdown exports must be included in `ai-chats/` before submission.
 
-- Planning conversation: **[Add original share link]**
-- Codex development conversation: **[Add original share link]**
+- Development conversation: **[Add original share link]**
 
 ## Limitations
 
